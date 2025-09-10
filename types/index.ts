@@ -1,3 +1,5 @@
+import { ReactNode } from 'react'
+
 export interface TeamMember {
   id: number
   name: string
@@ -16,6 +18,7 @@ export interface Appointment {
 }
 
 export interface UnassignedJob {
+  city: ReactNode
   id: number
   clientName: string
   address: string

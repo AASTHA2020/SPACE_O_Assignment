@@ -7,7 +7,7 @@ import AssignmentPanel from './AssignmentPanel'
 import EventsView from './EventsView'
 import TeamTrackingView from './TeamTrackingView'
 import UnassignedJobsView from './UnassignedJobsView'
-import StatusManagementModal from './StatusManagementModal'
+
 import { TeamMember, Appointment, UnassignedJob } from '@/types'
 
 // Sample data - in production this would come from an API
@@ -32,8 +32,28 @@ const INITIAL_APPOINTMENTS: Appointment[] = [
     clientName: 'Client Name',
     startTime: '10:20',
     endTime: '10:45',
-    color: 'bg-blue-200',
+    color: 'bg-orange-200', // Member 1 - Orange
     status: 'in-progress',
+    priority: 'medium'
+  },
+  {
+    id: 7,
+    teamMemberId: 1,
+    clientName: 'Early Morning Client',
+    startTime: '6:00',
+    endTime: '6:30',
+    color: 'bg-orange-200', // Member 1 - Orange
+    status: 'pending',
+    priority: 'high'
+  },
+  {
+    id: 8,
+    teamMemberId: 2,
+    clientName: 'Morning Client',
+    startTime: '6:30',
+    endTime: '7:00',
+    color: 'bg-green-200', // Member 2 - Green
+    status: 'pending',
     priority: 'medium'
   },
   {
@@ -42,7 +62,7 @@ const INITIAL_APPOINTMENTS: Appointment[] = [
     clientName: 'Client Name',
     startTime: '8:00',
     endTime: '8:30',
-    color: 'bg-green-200',
+    color: 'bg-green-200', // Member 2 - Green
     status: 'completed',
     priority: 'low'
   },
@@ -52,7 +72,7 @@ const INITIAL_APPOINTMENTS: Appointment[] = [
     clientName: 'Client Name',
     startTime: '9:30',
     endTime: '10:00',
-    color: 'bg-yellow-200',
+    color: 'bg-indigo-200', // Member 5 - Indigo
     status: 'pending',
     priority: 'high'
   },
@@ -62,7 +82,7 @@ const INITIAL_APPOINTMENTS: Appointment[] = [
     clientName: 'Client Name',
     startTime: '11:30',
     endTime: '12:00',
-    color: 'bg-blue-200',
+    color: 'bg-red-200', // Member 8 - Red
     status: 'in-progress',
     priority: 'medium'
   },
@@ -72,7 +92,7 @@ const INITIAL_APPOINTMENTS: Appointment[] = [
     clientName: 'Client Name',
     startTime: '13:15',
     endTime: '14:00',
-    color: 'bg-green-200',
+    color: 'bg-purple-200', // Member 9 - Purple
     status: 'completed',
     priority: 'low'
   },
@@ -82,7 +102,7 @@ const INITIAL_APPOINTMENTS: Appointment[] = [
     clientName: 'Client Name',
     startTime: '12:30',
     endTime: '13:00',
-    color: 'bg-yellow-200',
+    color: 'bg-green-200', // Member 11 - Green
     status: 'pending',
     priority: 'high'
   },
@@ -93,6 +113,7 @@ const INITIAL_UNASSIGNED_JOBS: UnassignedJob[] = [
     id: 1,
     clientName: 'Cameron Williamson',
     address: '4140 Parker Rd. Allentown, New Mexico 31134',
+    city: 'Allentown, New Mexico',
     jobId: 'JOB106731',
     priority: 'high',
     estimatedDuration: '2 hours'
@@ -101,6 +122,7 @@ const INITIAL_UNASSIGNED_JOBS: UnassignedJob[] = [
     id: 2,
     clientName: 'Cameron Williamson',
     address: '4140 Parker Rd. Allentown, New Mexico 31134',
+    city: 'Allentown, New Mexico',
     jobId: 'JOB106732',
     priority: 'medium',
     estimatedDuration: '1.5 hours'
@@ -109,6 +131,7 @@ const INITIAL_UNASSIGNED_JOBS: UnassignedJob[] = [
     id: 3,
     clientName: 'Cameron Williamson',
     address: '4140 Parker Rd. Allentown, New Mexico 31134',
+    city: 'Allentown, New Mexico',
     jobId: 'JOB106733',
     priority: 'low',
     estimatedDuration: '1 hour'
@@ -117,6 +140,7 @@ const INITIAL_UNASSIGNED_JOBS: UnassignedJob[] = [
     id: 4,
     clientName: 'Cameron Williamson',
     address: '4140 Parker Rd. Allentown, New Mexico 31134',
+    city: 'Allentown, New Mexico',
     jobId: 'JOB106734',
     priority: 'high',
     estimatedDuration: '3 hours'
@@ -134,10 +158,29 @@ export default function TeamScheduler() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [teamFilter, setTeamFilter] = useState('all')
   const [notification, setNotification] = useState<string | null>(null)
-  const [showStatusModal, setShowStatusModal] = useState(false)
 
   // Memoized team members to prevent unnecessary re-renders
   const teamMembers = useMemo(() => INITIAL_TEAM_MEMBERS, [])
+
+  // Helper function to get appointment background color based on team member
+  const getTeamMemberAppointmentColor = useCallback((teamMemberId: number): string => {
+    const teamMember = teamMembers.find(member => member.id === teamMemberId)
+    if (!teamMember) return 'bg-gray-200'
+
+    // Convert team member color to lighter appointment background
+    const colorMap: { [key: string]: string } = {
+      'bg-orange-400': 'bg-orange-200',
+      'bg-green-400': 'bg-green-200',
+      'bg-blue-400': 'bg-blue-200',
+      'bg-purple-400': 'bg-purple-200',
+      'bg-indigo-400': 'bg-indigo-200',
+      'bg-pink-400': 'bg-pink-200',
+      'bg-yellow-400': 'bg-yellow-200',
+      'bg-red-400': 'bg-red-200',
+    }
+
+    return colorMap[teamMember.color] || 'bg-gray-200'
+  }, [teamMembers])
 
   const handleDateChange = useCallback((direction: 'prev' | 'next') => {
     setCurrentDate(prevDate => {
@@ -175,7 +218,7 @@ export default function TeamScheduler() {
       clientName: job.clientName,
       startTime,
       endTime,
-      color: 'bg-yellow-200',
+      color: getTeamMemberAppointmentColor(teamMemberId),
       status: 'pending',
       priority: job.priority
     }
@@ -205,7 +248,10 @@ export default function TeamScheduler() {
       id: Date.now(),
       clientName: appointment.clientName,
       address: 'Address will be restored from original data',
-      jobId: `JOB${Date.now()}`
+      city: 'City will be restored from original data',
+      jobId: `JOB${Date.now()}`,
+      priority: appointment.priority,
+      estimatedDuration: '1 hour'
     }
     
     console.log('Adding job back to unassigned:', newUnassignedJob)
@@ -235,7 +281,7 @@ export default function TeamScheduler() {
           clientName: job.clientName,
           startTime,
           endTime,
-          color: 'bg-yellow-200',
+          color: getTeamMemberAppointmentColor(teamMember.id),
           status: 'pending',
           priority: job.priority
         })
@@ -285,10 +331,8 @@ export default function TeamScheduler() {
         ? {
             ...appointment,
             status: newStatus,
-            color: newStatus === 'completed' ? 'bg-green-200' :
-                   newStatus === 'in-progress' ? 'bg-blue-200' :
-                   newStatus === 'cancelled' ? 'bg-red-200' :
-                   'bg-yellow-200'
+            // Keep the team member's color - status changes don't affect color anymore
+            color: getTeamMemberAppointmentColor(appointment.teamMemberId)
           }
         : appointment
     ))
@@ -301,27 +345,7 @@ export default function TeamScheduler() {
     setTimeout(() => setNotification(null), 3000)
   }, [])
 
-  const handleBulkStatusUpdate = useCallback((appointmentIds: number[], newStatus: 'pending' | 'in-progress' | 'completed' | 'cancelled') => {
-    setAppointments(prev => prev.map(appointment =>
-      appointmentIds.includes(appointment.id)
-        ? {
-            ...appointment,
-            status: newStatus,
-            color: newStatus === 'completed' ? 'bg-green-200' :
-                   newStatus === 'in-progress' ? 'bg-blue-200' :
-                   newStatus === 'cancelled' ? 'bg-red-200' :
-                   'bg-yellow-200'
-          }
-        : appointment
-    ))
 
-    // Show notification
-    const statusText = newStatus === 'in-progress' ? 'In Progress' :
-                      newStatus === 'completed' ? 'Completed' :
-                      newStatus === 'cancelled' ? 'Cancelled' : 'Pending'
-    setNotification(`${appointmentIds.length} appointment(s) updated to ${statusText}`)
-    setTimeout(() => setNotification(null), 3000)
-  }, [])
 
   return (
     <div className="min-h-screen bg-white relative">
@@ -356,64 +380,31 @@ export default function TeamScheduler() {
       {activeTab === 'team-tracking' && <TeamTrackingView />}
 
       {activeTab === 'team-view' && (
-        <>
-          {viewMode === 'assigned' ? (
-            <div className="flex flex-col">
-              {/* Status Management Button */}
-              <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
-                <button
-                  onClick={() => setShowStatusModal(true)}
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-                >
-                  Manage Status ({appointments.length} appointments)
-                </button>
-              </div>
-
-              <div className="flex">
-                <div className="flex-1">
-                  <ScheduleGrid
-                    teamMembers={teamMembers}
-                    appointments={appointments}
-                    currentDate={currentDate}
-                    onRemoveAppointment={handleRemoveAppointment}
-                    onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
-                    statusFilter={statusFilter}
-                    teamFilter={teamFilter}
-                  />
-                </div>
-
-              {/* Show assignment panel when there are unassigned jobs */}
-              {unassignedJobs.length > 0 && (
-                <div className="w-80">
-                  <AssignmentPanel
-                    unassignedJobs={unassignedJobs}
-                    onAssignJob={handleAssignJob}
-                    onAssignAll={handleAssignAll}
-                    teamMembers={teamMembers}
-                    appointments={appointments}
-                  />
-                </div>
-              )}
-              </div>
-            </div>
-          ) : (
-            <UnassignedJobsView
-              unassignedJobs={unassignedJobs}
+        <div className="flex">
+          <div className="flex-1 min-w-0">
+            <ScheduleGrid
               teamMembers={teamMembers}
-              onAssignJob={handleAssignJob}
               appointments={appointments}
+              currentDate={currentDate}
+              statusFilter={statusFilter}
+              teamFilter={teamFilter}
             />
-          )}
-        </>
+          </div>
+
+          {/* Assignment panel - show based on viewMode */}
+          <div className="w-80 flex-shrink-0 bg-gray-50 border-l border-gray-200">
+            <AssignmentPanel
+              unassignedJobs={unassignedJobs}
+              assignedJobs={appointments}
+              viewMode={viewMode}
+              onAssignJob={handleAssignJob}
+              onAssignAll={handleAssignAll}
+            />
+          </div>
+        </div>
       )}
 
-      {/* Status Management Modal */}
-      <StatusManagementModal
-        isOpen={showStatusModal}
-        onClose={() => setShowStatusModal(false)}
-        appointments={appointments}
-        onBulkStatusUpdate={handleBulkStatusUpdate}
-      />
+
     </div>
   )
 } 

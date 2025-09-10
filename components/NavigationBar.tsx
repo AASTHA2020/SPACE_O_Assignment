@@ -1,7 +1,7 @@
 'use client'
 
 import { memo, useCallback } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react'
 
 interface NavigationBarProps {
   currentDate: Date
@@ -66,7 +66,7 @@ const NavigationBar = memo(function NavigationBar({
     <div className="bg-white">
       {/* Top Navigation - November 2024 with tabs */}
       <div className="border-b border-gray-200">
-        <div className="flex items-center justify-between px-6 py-4">
+        <div className="flex items-center px-6 py-4">
           <div className="flex items-center space-x-2">
             <button
               onClick={() => handleDateChange('prev')}
@@ -80,33 +80,33 @@ const NavigationBar = memo(function NavigationBar({
             </h1>
           </div>
 
-          <div className="flex space-x-8">
+          <div className="flex-1 flex justify-center space-x-8">
             <button
               onClick={() => handleTabChange('events')}
-              className={`text-sm pb-4 ${
+              className={`text-sm px-3 py-2 ${
                 activeTab === 'events'
-                  ? 'text-blue-600 font-medium border-b-2 border-blue-600'
-                  : 'text-gray-500 hover:text-gray-700'
+                  ? 'text-gray-900 border border-gray-300 rounded'
+                  : 'text-gray-700 hover:text-gray-900'
               }`}
             >
               Events
             </button>
             <button
               onClick={() => handleTabChange('team-view')}
-              className={`text-sm pb-4 ${
+              className={`text-sm px-3 py-2 ${
                 activeTab === 'team-view'
-                  ? 'text-blue-600 font-medium border-b-2 border-blue-600'
-                  : 'text-gray-500 hover:text-gray-700'
+                  ? 'text-gray-900 border border-gray-300 rounded'
+                  : 'text-gray-700 hover:text-gray-900'
               }`}
             >
               Team View
             </button>
             <button
               onClick={() => handleTabChange('team-tracking')}
-              className={`text-sm pb-4 ${
+              className={`text-sm px-3 py-2 ${
                 activeTab === 'team-tracking'
-                  ? 'text-blue-600 font-medium border-b-2 border-blue-600'
-                  : 'text-gray-500 hover:text-gray-700'
+                  ? 'text-gray-900 border border-gray-300 rounded'
+                  : 'text-gray-700 hover:text-gray-900'
               }`}
             >
               Team Tracking
@@ -122,100 +122,77 @@ const NavigationBar = memo(function NavigationBar({
             {/* Status Dropdown */}
             <div className="flex items-center space-x-2">
               <span className="text-sm text-gray-700">Status</span>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="text-sm border border-gray-300 rounded px-2 py-1 bg-white text-gray-900 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="all" className="text-gray-900 bg-white">All</option>
-                <option value="assigned" className="text-gray-900 bg-white">Assigned</option>
-                <option value="unassigned" className="text-gray-900 bg-white">Unassigned</option>
-                <option value="completed" className="text-gray-900 bg-white">Completed</option>
-                <option value="in-progress" className="text-gray-900 bg-white">In Progress</option>
-              </select>
+              <div className="relative">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="text-sm bg-white text-gray-900 pr-6 appearance-none border-none outline-none"
+                >
+                  <option value="all">All</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-gray-500 absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none" />
+              </div>
             </div>
 
             {/* Team Dropdown */}
             <div className="flex items-center space-x-2">
               <span className="text-sm text-gray-700">Team</span>
-              <select
-                value={teamFilter}
-                onChange={(e) => setTeamFilter(e.target.value)}
-                className="text-sm border border-gray-300 rounded px-2 py-1 bg-white text-gray-900 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="all" className="text-gray-900 bg-white">All Members</option>
-                <option value="member-1" className="text-gray-900 bg-white">Member 1</option>
-                <option value="member-2" className="text-gray-900 bg-white">Member 2</option>
-                <option value="member-3" className="text-gray-900 bg-white">Member 3</option>
-                <option value="member-4" className="text-gray-900 bg-white">Member 4</option>
-                <option value="member-5" className="text-gray-900 bg-white">Member 5</option>
-                <option value="member-6" className="text-gray-900 bg-white">Member 6</option>
-                <option value="member-7" className="text-gray-900 bg-white">Member 7</option>
-                <option value="member-8" className="text-gray-900 bg-white">Member 8</option>
-                <option value="member-9" className="text-gray-900 bg-white">Member 9</option>
-                <option value="member-10" className="text-gray-900 bg-white">Member 10</option>
-                <option value="member-11" className="text-gray-900 bg-white">Member 11</option>
-              </select>
+              <div className="relative">
+                <select
+                  value={teamFilter}
+                  onChange={(e) => setTeamFilter(e.target.value)}
+                  className="text-sm bg-white text-gray-900 pr-6 appearance-none border-none outline-none"
+                >
+                  <option value="all">All</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-gray-500 absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none" />
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center space-x-4">
-            {/* Time Duration */}
-            <div className="flex items-center space-x-2">
-              <span className="text-sm text-gray-700">{timeSlotDuration}</span>
-              <select
-                value={timeSlotDuration}
-                onChange={(e) => handleTimeSlotChange(e.target.value)}
-                className="text-sm border border-gray-300 rounded px-2 py-1 bg-white text-gray-900 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="15 minutes" className="text-gray-900 bg-white">15 minutes</option>
-                <option value="30 minutes" className="text-gray-900 bg-white">30 minutes</option>
-                <option value="45 minutes" className="text-gray-900 bg-white">45 minutes</option>
-                <option value="1 hour" className="text-gray-900 bg-white">1 hour</option>
-                <option value="1.5 hours" className="text-gray-900 bg-white">1.5 hours</option>
-                <option value="2 hours" className="text-gray-900 bg-white">2 hours</option>
-                <option value="3 hours" className="text-gray-900 bg-white">3 hours</option>
-                <option value="4 hours" className="text-gray-900 bg-white">4 hours</option>
-                <option value="6 hours" className="text-gray-900 bg-white">6 hours</option>
-                <option value="8 hours" className="text-gray-900 bg-white">8 hours</option>
-              </select>
-            </div>
+          <div className="flex items-center space-x-6">
+            {/* Time Duration, Day View, and Today Button grouped together */}
+            <div className="flex items-center space-x-4 pr-12 ">
+              {/* Time Duration */}
+              <div className="flex items-center space-x-2">
+                <div className="relative">
+                  <select className="text-sm bg-white text-gray-900 pr-6 appearance-none border-none outline-none">
+                    <option>1 hour</option>
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-gray-500 absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none" />
+                </div>
+              </div>
 
-            {/* Day View */}
-            <div className="flex items-center space-x-2">
-              <span className="text-sm text-gray-700">{scheduleView}</span>
-              <select
-                value={scheduleView}
-                onChange={(e) => handleScheduleViewChange(e.target.value)}
-                className="text-sm border border-gray-300 rounded px-2 py-1 bg-white text-gray-900 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="Day" className="text-gray-900 bg-white">Day View</option>
-                <option value="Week" className="text-gray-900 bg-white">Week View</option>
-                <option value="Month" className="text-gray-900 bg-white">Month View</option>
-                <option value="Timeline" className="text-gray-900 bg-white">Timeline View</option>
-                <option value="Calendar" className="text-gray-900 bg-white">Calendar View</option>
-              </select>
-            </div>
+              {/* Day View */}
+              <div className="flex items-center space-x-2">
+                <div className="relative">
+                  <select className="text-sm bg-white text-gray-900 pr-6 appearance-none border-none outline-none">
+                    <option>Day</option>
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-gray-500 absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none" />
+                </div>
+              </div>
 
-            {/* Today Button */}
-            <button
-              onClick={handleTodayClick}
-              className="text-sm text-gray-700 hover:text-gray-900 px-3 py-1 rounded hover:bg-gray-100 transition-colors"
-            >
-              Today
-            </button>
+              {/* Today Button */}
+              <button
+                onClick={handleTodayClick}
+                className="px-3 py-1 text-sm text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50"
+              >
+                Today
+              </button>
+            </div>
 
             {/* Assigned/Unassigned Toggle */}
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-4 pl-12">
               <button
                 onClick={() => handleViewModeChange('assigned')}
-                className={`text-sm ${viewMode === 'assigned' ? 'text-blue-600 font-medium' : 'text-gray-500'}`}
+                className={`text-sm text-gray-700 px-3 py-1 ${viewMode === 'assigned' ? 'border border-gray-300 rounded' : ''}`}
               >
                 Assigned
               </button>
               <button
                 onClick={() => handleViewModeChange('unassigned')}
-                className={`text-sm ${viewMode === 'unassigned' ? 'text-blue-600 font-medium' : 'text-gray-500'}`}
+                className={`text-sm text-gray-700 px-3 py-1 ${viewMode === 'unassigned' ? 'border border-gray-300 rounded' : ''}`}
               >
                 Unassigned
               </button>
